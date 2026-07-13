@@ -1,0 +1,91 @@
+# OmiQC — Example Configuration (quick-start template)
+# Copy to config.yaml and edit paths + thresholds to match your study.
+
+run:
+  name: "my_run"                       # label appended to run directory name
+  output_root: "output"                # run directories created here
+
+random_state: 42  # Fixed seed for all stochastic steps. Change if needed, but report the value used in your methods section.
+
+paths:
+  input_dir:       "path/to/your/input/folder"
+  batch_manifest:  "path/to/your/batch_manifest.csv"
+  targets_file:    "path/to/your/targets.csv"
+  name_aliases:    "path/to/your/name_aliases.csv"
+  sample_metadata: null
+
+input_mode: "auto"                         # auto: detects mode from measured data column structure (recommended)
+                                           # manifest: per-batch CSVs + batch manifest, metadata may be embedded
+                                           # concatenated: single pre-merged file with embedded metadata columns
+
+file_format:
+  # File structure format: auto (recommended), masshunter_wide, or flat_csv
+  extracted_type: "auto"
+
+column_aliases:                        # extend for non-MassHunter instruments
+  sample_name: []
+  sample_type: []
+  injection_order: []
+  batch: []
+  area: []
+  rt: []
+  mz: []
+  fwhm: []
+  symmetry: []
+
+step1_canonicalize_inputs:
+  drop_leading_cols: 2                 # leading non-data columns in wide export
+  header_rows: 2                       # header rows in MassHunter export
+  extracted_glob: "*.csv"
+
+step2:
+  exclusion_names: ["MeOH", "Blank w/ IS", "Blank w/o IS"]
+  qc_name_pattern: "QC"               # substring match on sample name
+  istd_missingness_threshold: 0.30     # flag if ≥ 30% ISTDs missing
+  feature_missingness_threshold: 0.30  # drop if ≥ 30% study missing
+
+step3:
+  n_nearest_istds: 2                   # local ISTDs for m/z correction
+  iqr_multiplier: 2.0
+
+step4:
+  min_qc_per_batch: 2
+  iqr_multiplier: 2.0
+
+step5:
+  confidence_level: 0.99               # Mahalanobis ellipse quantile
+  mz_fixed_ppm: 10.0                   # instrument m/z tolerance cap
+  covariance_method: "robust"          # "robust" or "classic"
+  generate_plots: 5
+
+step6:
+  confidence_level: 0.99
+  covariance_method: "robust"
+  generate_plots: 5
+
+step7:
+  k_neighbors: 5                       # k for KNN imputation in log-space
+
+step8:
+  correction_target: "area_imputed"    # "area_imputed" or "istd_ratio_imputed"
+  oob_r2_threshold: 0.05
+  generate_plots: true
+
+step9:
+  concentration_units: ""              # e.g. "nmol/mL"; "" = unitless ratio
+  generate_plots: true
+
+step10:
+  dimension_weights:
+    identity_quality: 0.30
+    integration_quality: 0.30
+    reproducibility: 0.40
+  tier_boundaries: { keep: 70, flag: 40, discard: 0 }
+  generate_plots: true
+  metaboanalyst_export:
+    enabled: false
+    output_file: "metaboanalyst_input.csv"
+    group_column: "type"
+    metric: "ISTD response ratio"
+    feature_tiers: "Keep + Flag"
+    sample_tiers: "Keep + Flag"
