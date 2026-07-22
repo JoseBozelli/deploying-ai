@@ -1,0 +1,9 @@
+Parameter,Value,Description
+dimension_weights,"{'identity_quality': 0.3, 'integration_quality': 0.3, 'reproducibility': 0.4}",Fractional weights (must sum to 1)
+reproducibility_thresholds,"{'excellent': 15.0, 'acceptable': 20.0, 'caution': 30.0, 'poor': 40.0}",CV% tier boundaries
+identity_z_thresholds,"{'excellent': -2.0, 'acceptable': 0.0, 'caution': 2.0, 'poor': 4.0}",Negated feature_quality_z tier boundaries
+integration_z_thresholds,"{'excellent': -2.0, 'acceptable': 0.0, 'caution': 2.0, 'poor': 4.0}",Negated integration_quality_z tier boundaries
+sample_thresholds,"{'p_istd_discard': 0.3, 'p_poor_flag': 0.3}",p_ISTD and p_poor decision tree thresholds
+tier_boundaries,"{'keep': 70, 'flag': 40, 'discard': 0}",Feature composite score boundaries
+qc_outlier_mad_multiplier,4.0,MAD multiplier for QC outlier removal
+qc_outlier_max_removed_fraction,0.2,Max fraction of QC values removable before unstable_qc=True
